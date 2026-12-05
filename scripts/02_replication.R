@@ -16,47 +16,17 @@ library(tidyverse)
 library(haven) # load in a stata file
 library(fixest) # testing model 1 with fixed effects
 library(broom) # get coefficients
+library(here) # load data file
 
 
 # 2 Load in the data. -----------------------------------------------------
 
-my_data <- read_dta(file.choose()) # this is the coolest function ever
+table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
 
-# 3 Build dataset for the OLS models. ---------------------------------------
-
-table2_dataraw <- my_data |>
-  select(incuplace98,
-         fairhousingimp_v1,
-         pctnhwht_cityi,
-         pctrenter_cityi,
-         pctwlth_city2i,
-         logpop,
-         homevali,
-         pct_vacanti,
-         year,
-         minyear)
-
-# 4 Filter the data to the right year frame. ------------------------------
-
-table2_datayears <- table2_dataraw |>
-  filter(year > 1968,
-         minyear < 2011)
-
-# Check against Trounstine's observations
-nrow(table2_datayears)
-
-# check against Trounstine's cities
-table2_datayears |>
-  summarize(
-    cities = n_distinct(incuplace98, na.rm = TRUE)
-  )
-# The paper reports 4,568 cities. The variable "incuplace98" contains 4,566 
-# unique municipalities, closely matching the published count
-
-
-# 5a Build the OLS model 1. -----------------------------------------------
+# 3 Build the OLS model 1. -----------------------------------------------
 # DV = percent white, IV = fair housing imp, need to factor city and year for fixed effects
 # Trounstine Table 2 Model 1
+# 3a full linear model with lm
 # Using lm() is way too much computation for the laptop to do
 model_1 <- lm(pctnhwht_cityi ~ 
                 fairhousingimp_v1+
@@ -68,6 +38,7 @@ model_1 <- lm(pctnhwht_cityi ~
 summary(model_1) # get the coefficients
 coef(model_1)["(Intercept)"] # derive the intercept constant
 
+# 3b fixed effects linear model
 # this model using the fixest feols() function, and does it much faster
 model_1_fe <- feols(
   pctnhwht_cityi ~ fairhousingimp_v1 |
@@ -79,9 +50,10 @@ model_1_fe <- feols(
 summary(model_1_fe) # get the coefficients
 coef(model_1_fe)["(Intercept)"] # derive the intercept constant
 
-# 5b Build the OLS model 2. -------------------------------------------------------
+# 4 Build the OLS model 2. -------------------------------------------------------
 # Control variables of percent wealthy, percent renter log population, home value, and percent vacant
 # Trounstine Table 2 Model 2
+# 4a full linear model with lm
 # Using lm() is way too much computation for the laptop to do
 model_2 <- lm(
   pctnhwht_cityi ~
@@ -99,6 +71,7 @@ model_2 <- lm(
 summary(model_2) # get the coefficients
 coef(model_2)["(Intercept)"] # derive the intercept constant
 
+# 4b fixed effects linear model
 # this model using the fixest feols() function, and does it much faster
 model_2_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
                      pctrenter_cityi +
