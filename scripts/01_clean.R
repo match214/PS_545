@@ -1,3 +1,4 @@
+# This script loads in the data set and selects the data needed for modeling
 # 1 Load the libraries. ---------------------------------------------------
 
 library(tidyverse)
@@ -8,7 +9,7 @@ library(broom) # get coefficients
 
 # 2 Load in the data. -----------------------------------------------------
 
-my_data <- read_dta(file.choose()) # this is the coolest function ever
+my_data <- read_dta(here("data", "raw" "FairHousing.dta"))
 
 # 3 Build dataset for the OLS models. ---------------------------------------
 
@@ -38,3 +39,6 @@ table2_datayears |>
   summarize(
     cities = n_distinct(incuplace98, na.rm = TRUE)
   )
+
+# save the clean data
+write.csv(table2_datayears,"data/clean/table2_datayears.csv")
