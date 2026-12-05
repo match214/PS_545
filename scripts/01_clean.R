@@ -5,11 +5,12 @@ library(tidyverse)
 library(haven) # load in a stata file
 library(fixest) # testing model 1 with fixed effects
 library(broom) # get coefficients
+library(here) # used to load files from the directory
 
 
 # 2 Load in the data. -----------------------------------------------------
 
-my_data <- read_dta(here("data", "raw" "FairHousing.dta"))
+my_data <- read_dta(here("data", "raw", "FairHousing.dta"))
 
 # 3 Build dataset for the OLS models. ---------------------------------------
 
