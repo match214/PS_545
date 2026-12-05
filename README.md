@@ -2,8 +2,6 @@
 
 Data project for Political Science 545: Replication, Specification, and Diagnosis
 
-The raw data file FairHousing.dta is not included in this repository because it exceeds GitHub's file-size limits.
-
 Source:  "The Geography of Inequality: How Land Use Regulation Produces Segregation" Jessica Trounstine replication archive, Harvard Dataverse. <https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/5MAQC2>
 
 Place the downloaded FairHousing.dta file in: data/raw (if cloning the repository, this step is complete)
