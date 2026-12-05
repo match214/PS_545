@@ -13,40 +13,10 @@ library(broom) # get coefficients
 
 # 2 Load in the data. -----------------------------------------------------
 
-my_data <- read_dta(file.choose()) # this is the coolest function ever
+table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
 
-# 3 Build dataset for the OLS models. ---------------------------------------
 
-table2_dataraw <- my_data |>
-  select(incuplace98,
-         fairhousingimp_v1,
-         pctnhwht_cityi,
-         pctrenter_cityi,
-         pctwlth_city2i,
-         logpop,
-         homevali,
-         pct_vacanti,
-         year,
-         minyear)
-
-# 4 Filter the data to the right year frame. ------------------------------
-
-table2_datayears <- table2_dataraw |>
-  filter(year > 1968,
-         minyear < 2011)
-
-# Check against Trounstine's observations
-nrow(table2_datayears)
-
-# check against Trounstine's cities
-table2_datayears |>
-  summarize(
-    cities = n_distinct(incuplace98, na.rm = TRUE)
-  )
-# The paper reports 4,568 cities. The variable "incuplace98" contains 4,566 
-# unique municipalities, closely matching the published count
-
-# 5b Build the OLS model 2. -------------------------------------------------------
+# 3 Build the OLS model 2. -------------------------------------------------------
 # Remove Control variables of home value, and percent vacant
 # this model using the fixest feols() function, and does it much faster
 model_2_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
