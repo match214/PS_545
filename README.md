@@ -1,6 +1,6 @@
 # PS_545
 
-Data project for Political Science 545
+Data project for Political Science 545: Replication, Specification, and Diagnosis
 
 The raw data file FairHousing.dta is not included in this repository because it exceeds GitHub's file-size limits.
 
