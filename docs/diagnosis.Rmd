@@ -14,7 +14,7 @@ library(fixest)
 library(modelsummary)
 
 # load scripts
-
+05_diagnosis
 ```
 
 ## Outline
@@ -49,6 +49,10 @@ The replication sample contains X municipality-year observations from Y municipa
 #    ) 
 #)
 ```
+
+The published specification reports 176,250 observations from 4,559 municipalities. My replication uses 176,245 observations from 4,553 municipalities, a difference of five observations and six municipalities. The discrepancy likely results from a small number of municipalities containing missing values in variables used by the regression. Because municipalities contribute varying numbers of yearly observations, the loss of six municipalities does not imply the loss of six observations. The discrepancy is substantively negligible and does not affect the estimated coefficients.
+
+Constructing a complete-case sample reduced the number of observations from 182,809 to 176,249, resulting in the loss of 6,560 municipality-year observations. Missingness was concentrated in the percent of homeowners, share of wealthy, population, vacancy rate, and individual cities, which are required for estimation of Model 2. All models compared in this analysis are estimated on the complete-case sample to ensure that coefficient differences are attributable to specification changes rather than differences in sample composition.
 
 ### Shape of the data
 

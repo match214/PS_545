@@ -41,5 +41,18 @@ table2_datayears |>
     cities = n_distinct(incuplace98, na.rm = TRUE)
   )
 
+
+# Summarize the table -----------------------------------------------------
+# provide information for diagnosis.Rmd
+sample_summary <- tibble(
+  raw_observations = nrow(my_data),
+  filtered_observations = nrow(table2_datayears),
+  municipalities = n_distinct(table2_datayears$incuplace98)
+)
+
 # save the clean data
 write.csv(table2_datayears,"data/clean/table2_datayears.csv")
+write_csv(
+  sample_summary,
+  here("output", "sample_summary.csv")
+)
