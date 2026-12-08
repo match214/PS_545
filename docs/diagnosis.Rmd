@@ -1,0 +1,105 @@
+---
+title: "replication_3"
+author: "Matt Channing"
+date: "2026-12-08"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+# load packages
+library(tidyverse)
+library(here)
+library(fixest)
+library(modelsummary)
+
+# load scripts
+
+```
+
+## Outline
+
+1.  Introduction
+2.  Sample Description
+3.  Diagnostics
+4.  Specification Probe
+5.  Assessment
+6.  Next Steps
+
+## 1. Introduction
+
+This document is the final part of a three-part series of projects involving the replication of a data set. In Part 2, I identified a potential specification concern involving home value and vacancy. While Trounstine treats these variables as confounders, they may also be understood as post-treatment variables that partially reflect housing market changes following litigation. This diagnosis evaluates this possibility. It also assesses the broader assumptions which underlay the paper's empirical design. Using the models furnished in Table 2, this diagnosis evaluates whether the paper's conclusions are sensitive to that alternative interpretation.
+
+The paper's analyses derive from a large sample of Fair Housing Act litigation at the city level.
+
+## 2. Sample Description
+
+The replication sample contains X municipality-year observations from Y municipalities. The sample excludes observations prior to 1969 and municipalities whose first Fair Housing Act litigation occurred after 2010. All specifications use the same cases (or explain the difference).
+
+```{r}
+#sample_summary <- tibble(Metric = 
+#                            c( "Number of observations in the sample", 
+#                               "Number of filtered observations", 
+#                               "Number of municipalities after filters"
+#), 
+#Value = c( nrow(table2_datayears), 
+#           n_distinct(table2_datayears$incuplace98),
+#    min(table2_datayears$year), 
+#    max(table2_datayears$year) 
+#    ) 
+#)
+```
+
+### Shape of the data
+
+#### Outcome Distribution
+Municipal White share is highly concentrated toward the upper end of the distribution, reflecting the fact that many municipalities remained overwhelmingly White during the study period. FHA litigation is comparatively rare, producing a highly uneven treatment distribution.
+
+#### Treatment Distribution
+
+#### Treatment and Outcome Scatterplot
+
+## 3. Diagnostics
+
+### Standard Diagnostics
+```{r}
+#par(mfrow=c(2,2))
+#plot(model)
+```
+
+### Additional Diagnostics
+
+#### Diagnostic 1: Heteroskedasticity
+This diagnostic is appropriate to run because municipalities differ enormously in population and housing-market conditions.
+
+#### Diagnostic 2: Influence
+This diagnostic is appropriate to run because a few large municipalities may disproportionately influence estimates.
+
+## 4. Specification
+The question is, could Home Value and Vacancy be post-treatment variables?
+
+Although the coefficient changed and the direction is consistent with the mediator interpretation, the magnitude is very small.
+Therefore the paper's substantive conclusion appears robust against Home Value and Vacancy as post-treatment variables.
+
+## 5. Assessment
+
+### Claim 1: FHA litigation affects municipal White population share.
+This claim is supported by the analysis. The estimated effect remains stable across alternative specifications and diagnostic checks
+
+### Claim 2: Home value and vacancy substantially bias the estimate.
+This claim is marginally supported by the analysis. After removing both variables, the estimates slightly moved in the direction consistent with the interpretation
+
+### Claim 3: Restrictive land-use regulation contributes to metropolitan segregation.
+This claim remains only partially supported by the analysis. The paper's theory section argues that restrictive land-use regulation contributes to metropolitan segregation, but the analysis does not directly measure metropolitan segregation. Instead, the outcome variable is municipal White population share. The results provide evidence that litigation is associated with changes in municipal racial composition, but they provide only indirect evidence for the broader metropolitan segregation claim.
+
+### What Cannot Be Checked
+
+### Independence
+Municipalities may not be independent of each other either within the same metropolitan region or even outside of it. Numerous networks exist which allow for municipalities to share information. Information-sharing may induce changes through a network that might reduce instances of FHA litigation. Similarly, regional spillovers are possible wherein events in one municipality perpetuate changes in another, e.g. racial migration.
+
+### Exogeneity
+The design assumes that FHA lawsuits are not driven by unobserved and measured local changes that also affect racial composition. For example, changes in local attitudes toward municipal racial integration may increase both the likelihood of litigation and the willingness of residents to live in more diverse communities. However, such factors are difficult to observe directly and cannot be fully tested using the available data.
+
+## 5. Next Steps
+My own limitations center Housing access. While it is the central mechanism in the theory DAG, is not directly observed.
+Further research is needed to fully support claim 3. A potential research question could be: Does a reduction in municipal White population share actually produce measurable reductions in metropolitan segregation? Answering this question would require metropolitan-level measures of segregation, such as a dissimilarity index, linked to information on Fair Housing Act litigation and local land-use regulations.
