@@ -17,9 +17,53 @@ library(modelsummary)
 library(here)
 
 # 2 Load in the data. -----------------------------------------------------
-
 table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
 
+
+# 3 Summarize missingness discrepancy -------------------------------------
+
+# Match missing observations to known municipality IDs
+city_lookup <- my_data |>
+  filter(
+    !is.na(incuplace98),
+    !is.na(geo_id2)
+  ) |>
+  distinct(geo_id2, incuplace98)
+
+# Examine missing identifiers
+missing_ids <- my_data |>
+  filter(
+    year > 1968,
+    minyear < 2011,
+    is.na(incuplace98)
+  )
+recovered_ids <- missing_ids |>
+  left_join(
+    city_lookup,
+    by = "geo_id2",
+    suffix = c("", "_recovered")
+  )
+glimpse(recovered_ids)
+nrow(recovered_ids)
+summary(recovered_ids$incuplace98_recovered)
+sum(!is.na(recovered_ids$incuplace98_recovered))
+
+# create a table  of the recovered IDs
+recovery_summary <- recovered_ids |>
+  summarize(
+    total_missing = n(),
+    recovered = sum(!is.na(incuplace98_recovered)),
+    still_missing = sum(is.na(incuplace98_recovered)),
+    perecent_recovered = round(
+      100* recovered / total_missing,
+      2
+    )
+  )
+
+write_csv(
+  recovery_summary,
+  here("output", "recovery_summary.csv")
+)
 
 # Visualize the Data ------------------------------------------------------
 

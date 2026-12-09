@@ -113,3 +113,16 @@ missingness <- tibble(
 #save missing table output
 write_csv(missingness, here("output", "missingness.csv")
 )
+
+
+missing_ids <- table2_datayears |>
+  filter(is.na(incuplace98))
+missing_ids |>
+  count(year)
+missing_ids |>
+  summarize(
+    observations = n(),
+    treated = sum(fairhousingimp_v1 == 1, na.rm = TRUE),
+    untreated = sum(fairhousingimp_v1 == 0, na.rm = TRUE)
+  )
+
