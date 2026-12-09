@@ -21,84 +21,88 @@ library(here)
 table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
 
 
-# Sample Description ------------------------------------------------------
-# total observations
-model_sample <- table2_datayears |>
-  select(
-    pctnhwht_cityi,
-    fairhousingimp_v1,
-    pctrenter_cityi,
-    pctwlth_city2i,
-    logpop,
-    homevali,
-    pct_vacanti,
-    incuplace98,
-    year
+# Visualize the Data ------------------------------------------------------
+
+# outcome histogram
+outcome_histogram <- ggplot(
+  table2_datayears,
+  aes(x = pctnhwht_cityi)
+)+
+  geom_histogram(
+    binwidth = .025,
+    fill = "gray",
+    colour = "white",
+    na.rm = TRUE
+  )+
+  labs(title = "Distribution of Municipal White Population Share",
+       x = "Non-Hispanic White Population Share",
+       y = "Municipality-Year Observations"
+  )+
+  theme_minimal()
+# save outcome histogram
+ggsave(here("output", "outcome_histogram.png"),
+outcome_histogram,
+width = 8,
+height = 5,
+dpi = 300
+)
+
+# treatment histogram
+treatment_histogram <- ggplot(
+  table2_datayears,
+  aes(x = fairhousingimp_v1)
+)+
+  geom_histogram(
+    binwidth = 1,
+    fill = "gray",
+    colour = "white",
+    na.rm = TRUE
+  )+
+  labs(title = "Distribution of Fair Housing Litigation",
+       x = "FHA Litigation (0 = NO, 1 = Yes",
+       y = "Municipality-Year Observations"
+  )+
+  theme_minimal()
+# save outcome histogram
+ggsave(here("output", "treatment_histogram.png"),
+       treatment_histogram,
+       width = 8,
+       height = 5,
+       dpi = 300
+)
+
+# treatment and outcome scatterplot
+treatment_scatterplot <- ggplot(
+  table2_datayears,
+  aes(
+    x= fairhousingimp_v1,
+    y = pctnhwht_cityi
   )
-
-model_sample_cc <- model_sample |>
-  drop_na()
-
-nrow(model_sample)
-nrow(model_sample_cc)
-
-setdiff(
-  unique(model_sample$incuplace98),
-  unique(model_sample_cc$incuplace98)
+)+
+  geom_jitter(
+    width = .15,
+    height = 0,
+    alpha = .05,
+    color = "gray",
+  )+
+  scale_x_continuous(
+    breaks = c(0,1),
+    labels = c("No Litigation", "Litigation")
+  )+
+  labs(
+    title = "FHA Litigation and Municipal White Population Share",
+    x = "Fair Housing Act Litigation",
+    y = "Non-Hispanic White Population Share"
+  )+
+  theme_minimal()
+# save treatment scatterplot
+ggsave(
+  here("output","treatment_scatterplot.png"),
+  plot = treatment_scatterplot,
+  width = 8,
+  height = 5,
+  dpi = 300
 )
-
-colSums(is.na(model_sample))
-
-unique_cities <- n_distinct(table2_datayears$incuplace98)
-
-cities_before <- n_distinct(model_sample$incuplace98)
-
-cities_after <- n_distinct(model_sample_cc$incuplace98)
-
-cities_before
-cities_after
-
-cities_before - cities_after
-
-summary(table2_datayears)
-
-analysis_sample <- model_sample |>
-  drop_na()
-
-model_1_fe <- feols(
-  pctnhwht_cityi ~ fairhousingimp_v1 |
-    incuplace98 + year,
-  data = analysis_sample
-)
-
-model_2_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
-                     pctrenter_cityi +
-                     pctwlth_city2i +
-                     logpop +
-                     homevali +
-                     pct_vacanti |
-                     incuplace98 + year,
-                   data = analysis_sample
-)
-
-model_2_spec_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
-                     pctrenter_cityi +
-                     pctwlth_city2i +
-                     logpop |
-                     incuplace98 + year,
-                   data = analysis_sample
-)
-
-models <- list(
-  "Model 1" = model_1_fe,
-  "Model 2" = model_2_fe,
-  "Specification Probe" = model_2_spec_fe
-)
-
-
-sample_summary.csv
-outcome_histogram.png
-treatment_histogram.png
 treatment_scatterplot.png
 diagnostic_plots.png
 residuals_treatment.png

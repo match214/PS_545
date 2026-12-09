@@ -13,8 +13,19 @@ library(here)
 library(fixest)
 library(modelsummary)
 
-# load scripts
-05_diagnosis
+# load assets
+sample_summary <- read_csv(
+  here("output", "sample_summary.csv"))
+
+replication_summary <- read_csv(
+  here("output", "replication_summary.csv")
+)
+
+missingness <- read_csv(
+  here("output", "missingness.csv")
+)
+
+#05_diagnosis
 ```
 
 ## Outline
@@ -34,38 +45,72 @@ The paper's analyses derive from a large sample of Fair Housing Act litigation a
 
 ## 2. Sample Description
 
-The replication sample contains X municipality-year observations from Y municipalities. The sample excludes observations prior to 1969 and municipalities whose first Fair Housing Act litigation occurred after 2010. All specifications use the same cases (or explain the difference).
+The replication sample contains 218,030 municipality-year observations from 4,568 municipalities. The sample excludes observations prior to 1969 and municipalities whose first Fair Housing Act litigation occurred after 2010, for a filtered list of 182,809. All specifications use the same cases (or explain the difference). However, 230 observations do not have a city identifier, coded as NA for a missing value. These missing values are excluded from my fixed effect estimations, reducing my replication sample to 182,579 observations drawn from 4,566 municipalities. Problemattically, missing-value counts overlap. A municipality-year observation missing both home value and vacancy is counted in both rows.
 
 ```{r}
-#sample_summary <- tibble(Metric = 
-#                            c( "Number of observations in the sample", 
-#                               "Number of filtered observations", 
-#                               "Number of municipalities after filters"
-#), 
-#Value = c( nrow(table2_datayears), 
-#           n_distinct(table2_datayears$incuplace98),
-#    min(table2_datayears$year), 
-#    max(table2_datayears$year) 
-#    ) 
-#)
+# display sample observations, filtered observations, and unique cities
+knitr::kable(
+  sample_summary,
+)
 ```
 
-The published specification reports 176,250 observations from 4,559 municipalities. My replication uses 176,245 observations from 4,553 municipalities, a difference of five observations and six municipalities. The discrepancy likely results from a small number of municipalities containing missing values in variables used by the regression. Because municipalities contribute varying numbers of yearly observations, the loss of six municipalities does not imply the loss of six observations. The discrepancy is substantively negligible and does not affect the estimated coefficients.
+```{r}
+# display missing values
+knitr::kable(
+  missingness,
+)
+```
 
-Constructing a complete-case sample reduced the number of observations from 182,809 to 176,249, resulting in the loss of 6,560 municipality-year observations. Missingness was concentrated in the percent of homeowners, share of wealthy, population, vacancy rate, and individual cities, which are required for estimation of Model 2. All models compared in this analysis are estimated on the complete-case sample to ensure that coefficient differences are attributable to specification changes rather than differences in sample composition.
+The published specification reports 176,250 observations from 4,559 municipalities. My replication uses 176,245 observations from 4,553 municipalities, a difference of five observations and six municipalities due to removing missing values coded with NA. Because municipalities contribute varying numbers of yearly observations, the loss of six municipalities does not imply the loss of six observations. The discrepancy is substantively negligible and does not affect the estimated coefficients.
+
+```{r}
+# display replication  observations, filtered observations, and unique cities
+knitr::kable(
+  replication_summary,
+)
+```
+
+Constructing a complete-case sample for the second model reduced the number of observations from 182,809 to 176,249, resulting in the loss of 6,560 municipality-year observations. Missingness is concentrated primarily in average home value and housing vacancy rate, with smaller numbers of missing observations for municipality identifiers, renter share, wealthy share, and population. Because missing values overlap across variables, their individual counts cannot be summed to determine the total number of observations excluded. All models compared in this analysis are estimated on the complete-case sample to ensure that coefficient differences are attributable to specification changes rather than differences in sample composition.
 
 ### Shape of the data
 
 #### Outcome Distribution
-Municipal White share is highly concentrated toward the upper end of the distribution, reflecting the fact that many municipalities remained overwhelmingly White during the study period. FHA litigation is comparatively rare, producing a highly uneven treatment distribution.
+
+Municipal White share is highly concentrated toward the upper end of the distribution, indicating that municipality-year observations frequently represent predominantly White communities.
+
+```{r}
+# display Outcome Distribution
+knitr::include_graphics(
+  here("output", "outcome_histogram.png")
+)
+```
 
 #### Treatment Distribution
 
+As shown in the treatment histogram, the distribution of Fair Housing Act litigation is highly concentrated at zero, indicating that most municipality-year observations are untreated. This means that FHA litigation is comparatively rare, producing a highly uneven treatment distribution. Because the analysis uses municipality fixed effects, identifying the treatment coefficient depends on changes in litigation status within municipalities over time.
+
+```{r}
+# display Treatment Distribution
+knitr::include_graphics(
+  here("output", "treatment_histogram.png")
+)
+```
+
 #### Treatment and Outcome Scatterplot
+
+To caveat observations on shape the difference in scale between the number of observations for No Litigation and Litigation is profound. That said, municipality-year observaions with no FHA litigation appear to concentrate more towards white population shares of greater than 50%. While FHA litigation appears more evenly distributed among white shares, but their smaller relative amount makes comparions difficult. The figure represents an unadjusted comparison and does not account for the municipality and year fixed effects used in the regression.
+
+```{r}
+# display Treatment and Outcome Scatterplot
+knitr::include_graphics(
+  here("output", "treatment_scatterplot.png")
+)
+```
 
 ## 3. Diagnostics
 
 ### Standard Diagnostics
+
 ```{r}
 #par(mfrow=c(2,2))
 #plot(model)
@@ -74,36 +119,43 @@ Municipal White share is highly concentrated toward the upper end of the distrib
 ### Additional Diagnostics
 
 #### Diagnostic 1: Heteroskedasticity
+
 This diagnostic is appropriate to run because municipalities differ enormously in population and housing-market conditions.
 
 #### Diagnostic 2: Influence
+
 This diagnostic is appropriate to run because a few large municipalities may disproportionately influence estimates.
 
 ## 4. Specification
+
 The question is, could Home Value and Vacancy be post-treatment variables?
 
-Although the coefficient changed and the direction is consistent with the mediator interpretation, the magnitude is very small.
-Therefore the paper's substantive conclusion appears robust against Home Value and Vacancy as post-treatment variables.
+Although the coefficient changed and the direction is consistent with the mediator interpretation, the magnitude is very small. Therefore the paper's substantive conclusion appears robust against Home Value and Vacancy as post-treatment variables.
 
 ## 5. Assessment
 
 ### Claim 1: FHA litigation affects municipal White population share.
+
 This claim is supported by the analysis. The estimated effect remains stable across alternative specifications and diagnostic checks
 
 ### Claim 2: Home value and vacancy substantially bias the estimate.
+
 This claim is marginally supported by the analysis. After removing both variables, the estimates slightly moved in the direction consistent with the interpretation
 
 ### Claim 3: Restrictive land-use regulation contributes to metropolitan segregation.
+
 This claim remains only partially supported by the analysis. The paper's theory section argues that restrictive land-use regulation contributes to metropolitan segregation, but the analysis does not directly measure metropolitan segregation. Instead, the outcome variable is municipal White population share. The results provide evidence that litigation is associated with changes in municipal racial composition, but they provide only indirect evidence for the broader metropolitan segregation claim.
 
 ### What Cannot Be Checked
 
 ### Independence
+
 Municipalities may not be independent of each other either within the same metropolitan region or even outside of it. Numerous networks exist which allow for municipalities to share information. Information-sharing may induce changes through a network that might reduce instances of FHA litigation. Similarly, regional spillovers are possible wherein events in one municipality perpetuate changes in another, e.g. racial migration.
 
 ### Exogeneity
+
 The design assumes that FHA lawsuits are not driven by unobserved and measured local changes that also affect racial composition. For example, changes in local attitudes toward municipal racial integration may increase both the likelihood of litigation and the willingness of residents to live in more diverse communities. However, such factors are difficult to observe directly and cannot be fully tested using the available data.
 
 ## 5. Next Steps
-My own limitations center Housing access. While it is the central mechanism in the theory DAG, is not directly observed.
-Further research is needed to fully support claim 3. A potential research question could be: Does a reduction in municipal White population share actually produce measurable reductions in metropolitan segregation? Answering this question would require metropolitan-level measures of segregation, such as a dissimilarity index, linked to information on Fair Housing Act litigation and local land-use regulations.
+
+My own limitations center Housing access. While it is the central mechanism in the theory DAG, is not directly observed. Further research is needed to fully support claim 3. A potential research question could be: Does a reduction in municipal White population share actually produce measurable reductions in metropolitan segregation? Answering this question would require metropolitan-level measures of segregation, such as a dissimilarity index, linked to information on Fair Housing Act litigation and local land-use regulations.

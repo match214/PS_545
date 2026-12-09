@@ -71,4 +71,45 @@ modelsummary(
     "table2_replication.html"
   )
 )
-  
+# create a summary of the replication information to be used for part 3
+replication_summary <- tibble(
+  Model = c(
+    "Model 1",
+    "Model 2"),
+  Observations = c(
+    nobs(model_1_fe),
+    nobs(model_2_fe)
+  ),
+  Cities = c(
+    model_1_fe$fixef_sizes["incuplace98"],
+    model_2_fe$fixef_sizes["incuplace98"]
+  )
+)
+
+# save replication summary for later
+write_csv(replication_summary,here("output","replication_summary.csv"
+)
+)
+
+# create a summary of the missing values
+missingness <- tibble(
+  Variable = names(table2_datayears),
+  Missing = colSums(is.na(table2_datayears))
+) |>
+  filter(Missing > 0) |>
+  mutate(
+  Metric = case_when(
+    Variable == "incuplace98" ~ "Cities Identifier",
+    Variable == "pctrenter_cityi" ~"City Renter Population %",
+    Variable == "pctwlth_city2i" ~ "City Wealty %",
+    Variable == "logpop" ~  "City Population (Logged)",
+    Variable == "homevali" ~  "City Average Homevalue",
+    Variable == "pct_vacanti" ~  "City Vacant Housing Units %",
+    TRUE ~ Variable
+  )
+) |>
+  select(Metric, Variable, Missing)
+
+#save missing table output
+write_csv(missingness, here("output", "missingness.csv")
+)

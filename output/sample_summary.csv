@@ -1,2 +1,4 @@
-raw_observations,filtered_observations,municipalities
-218030,182809,4567
+Metric,Value
+Raw Observations,218030
+Filtered Observations,182809
+Unique Municipalities,4567

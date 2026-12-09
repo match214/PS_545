@@ -45,11 +45,17 @@ table2_datayears |>
 # Summarize the table -----------------------------------------------------
 # provide information for diagnosis.Rmd
 sample_summary <- tibble(
-  raw_observations = nrow(my_data),
-  filtered_observations = nrow(table2_datayears),
-  municipalities = n_distinct(table2_datayears$incuplace98)
+  Metric = c(
+    "Raw Observations",
+    "Filtered Observations",
+    "Unique Municipalities"
+    ),
+  Value = c(
+    nrow(my_data),
+  nrow(table2_datayears),
+  n_distinct(table2_datayears$incuplace98)
+  )
 )
-
 # save the clean data
 write.csv(table2_datayears,"data/clean/table2_datayears.csv")
 write_csv(
