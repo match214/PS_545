@@ -214,4 +214,48 @@ influence_comparison <- list(
 )
 saveRDS(influence_comparison, file = here("output", "influence_comparison.rds"))
 
-model_comparison.csv
+# plot the variables with a sample
+iv_plot_df <- data.frame(
+  iv = table2_datayears$fairhousingimp_v1[sub_ids], 
+  resids = residuals_raw[sub_ids]
+)
+plot_iv <- ggplot(iv_plot_df,
+                  aes(x = iv,
+                      y = resids)
+)+
+  geom_point(alpha = .5, color = "gray", size = 1.5
+  )+
+  geom_hline(yintercept = 0, 
+            linetype = "dashed",
+            color = "red",
+            linewidth = .8
+  )+
+  geom_smooth(method = "loess",
+              color = "blue",
+              se = FALSE,
+              formula = y ~ x,
+              linewidth = 1
+  )+
+  labs(
+    title = "Residuals vs Fair Housing Implementation",
+    x = "Fair Housing Implementation",
+    y = "Residuals"
+  )+
+  theme_minimal()
+
+ggsave(
+  filename = here("output", "plot_iv.png"),
+  plot = plot_iv,
+  width = 8,
+  height = 5,
+  dpi = 150
+)
+
+
+# Compare Model to Specification ------------------------------------------
+# combine model 2
+specification_list <-list(
+  "Original Model with Full Controls" = model_2_fe,
+  "Specified Model with Omitted Controls" = model_2_spec
+)
+saveRDS(specification_list, file = here("output", "specification_comparison.RDS"))

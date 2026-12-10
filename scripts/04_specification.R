@@ -19,7 +19,7 @@ table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
 # 3 Build the OLS model 2. -------------------------------------------------------
 # Remove Control variables of home value, and percent vacant
 # this model using the fixest feols() function, and does it much faster
-model_2_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
+model_2_spec <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
                      pctrenter_cityi +
                      pctwlth_city2i +
                      logpop |
@@ -28,5 +28,5 @@ model_2_fe <-feols(pctnhwht_cityi ~ fairhousingimp_v1  +
 )
 
 # check against Table 2
-summary(model_2_fe) # get the coefficients
-coef(model_2_fe)["(Intercept)"] # derive the intercept constant
+summary(model_2_spec) # get the coefficients
+coef(model_2_spec)["(Intercept)"] # derive the intercept constant

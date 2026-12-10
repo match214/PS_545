@@ -12,6 +12,7 @@ library(tidyverse)
 library(here)
 library(fixest)
 library(modelsummary)
+library(broom)
 
 # load assets
 sample_summary <- read_csv(
@@ -36,7 +37,10 @@ hetero_test <- read.csv(
 influence_comparison <- readRDS(
   here("output", "influence_comparison.RDS")
 )
-#05_diagnosis
+
+specification_list <- readRDS(
+  here("output", "specification_comparison.RDS")
+)
 ```
 
 ## Outline
@@ -159,10 +163,22 @@ knitr::include_graphics(
   here("output", "diagnostic_plots.png")
 )
 ```
+### Residuals against the Key Independent Variable
+
+This plot of the model's residuals demonstrates what the regression tables cannot adequately express: the key independent variable of Fair Housing Act litigation is binary. Rather than the independent variables being a continuum of numbers between 0 and 1, this plot visually proves that there is absolutely no data in the middle (between 0.00 and 1.00). The imbalance in the range of residuals between the 0 and 1 values also indicate heteroskedasticity.
+
+
+```{r }
+# display residuals agaisnt key independent variable
+knitr::include_graphics(
+  here("output", "plot_iv.png")
+)
+```
+
 
 ### Additional Diagnostics
 
-#### Diagnostic 1: Heteroskedasticity
+#### Diagnostic Analysis 1: Heteroskedasticity
 
 This diagnostic is appropriate to because my diagnostic plots consitently present a shape that indicates heteroskedasticity.
 The test for heteroskedasticity reveals an inconstant variance in the residuals. Ideally, variance among the outcome variable would be constant relative to changes in the treatment variable. But, with an estimate of roughly -.024, the outcome decreases as treatment increases. The p-value is significant at the .001 level, meaning we reject the null hypothesis that the data are homoskedastistic. This statistical result confirms the visual heteroskedastic pattern detected in the diagnostics plots.
@@ -175,48 +191,65 @@ knitr::kable(
 )
 ```
 
-#### Diagnostic 2: Influence
+#### Diagnostic Analysis 2: Influence
 
 This diagnostic is appropriate to run because a few large municipalities may disproportionately influence estimates. To test for sensitivity in the data, I removed standardized residuals beyond 3.5 standard deviations. This removed 2295 outliers and reduced the sample size to 180284 observations. Comparing the models displays some robustness to outliers, as the coefficient for Fair Housing Act legislation remained the same.
 
-```{r}
-# display summary of test for heteroskedasticity
-modelsummary(
+```{r }
+etable(
+  title = "Table 6: Sensitivity Analysis and Robustness",
   influence_comparison,
-  stars = TRUE,
-  title = "Table 6: Sensitivity Analysis and Robustness"
+  headers= c("Full Model", "Refit without Outliers"),
+  dict = c(fairhousingimp_v1 = "Fair Housing Act Litigation"),
+  tex = FALSE
 )
 ```
+
+### What Cannot Be Checked
+
+#### Independence
+
+Because my data set uses panel data and tracks cities over time, this independence assumption fails as prior observations inform later ones. Additionally, municipalities may not be independent of each other either within the same metropolitan region or even outside of it, but models cannot account for this. Numerous networks exist which allow for municipalities to share information. Information-sharing may induce changes through a network that might reduce instances of FHA litigation. Similarly, regional spillovers are possible wherein events in one municipality perpetuate changes in another, e.g. racial migration. 
+
+#### Exogeneity
+
+The plots used in this analysis cannot check for what information is missing or if the theory supports confounding. If a hidden factor influences both policy change via FHA litigation and racial dynamics, the plots will look normal but have biased coefficients. This paper's design assumes that FHA lawsuits are not driven by unobserved and measured local changes that also affect racial composition. For example, changes in local attitudes toward municipal racial integration may increase both the likelihood of litigation and the willingness of residents to live in more diverse communities. However, such factors are difficult to observe directly and cannot be fully tested using the available data.
 
 ## 4. Specification
 
 The question is, could Home Value and Vacancy be post-treatment variables?
 
-Although the coefficient changed and the direction is consistent with the mediator interpretation, the magnitude is very small. Therefore the paper's substantive conclusion appears robust against Home Value and Vacancy as post-treatment variables.
+Although the coefficient changed and the direction is consistent with the mediator interpretation, the magnitude is very small, shifting only .001 units. Therefore the paper's substantive conclusion appears robust against Home Value and Vacancy as post-treatment variables.
+
+```{r }
+etable(
+  title = "Table 7: Comparison betweeen Full Model and Specified Model",
+  specification_list,
+  headers= c("Model with Controls", "Specified Model"),
+  dict = c(
+    fairhousingimp_v1 = "Fair Housing Act Litigation",
+    pctrenter_cityi   = "Percent Renter",
+    pctwlth_city2i    = "Percent Wealthy",
+    logpop            = "Log Population",
+    homevali          = "Home Value",
+    pct_vacanti       = "Percent Vacant"),
+  tex = FALSE
+)
+```
 
 ## 5. Assessment
 
 ### Claim 1: FHA litigation affects municipal White population share.
 
-This claim is supported by the analysis. The estimated effect remains stable across alternative specifications and diagnostic checks
+This claim is supported by the analysis. The estimated effect remains stable across alternative specifications and diagnostic checks. In the fully controlled model, FHA litigation is estimated to decrease white population share by about 5.3%, with a 95% confidence interval of -5.7 to -4.9. In the model without the controls, the estimated effect is a 5.1% decrease, and a 95% confidence interval band between -5.4 and -4.8. 
 
 ### Claim 2: Home value and vacancy substantially bias the estimate.
 
-This claim is marginally supported by the analysis. After removing both variables, the estimates slightly moved in the direction consistent with the interpretation
+This claim is marginally supported by the analysis. After removing both variables, the estimates slightly.  Removing both controls roughly increased the estimate by .1% in the direction consistent with the interpretation. However, the practical significance of this change is so small as to be trivial. 
 
 ### Claim 3: Restrictive land-use regulation contributes to metropolitan segregation.
 
-This claim remains only partially supported by the analysis. The paper's theory section argues that restrictive land-use regulation contributes to metropolitan segregation, but the analysis does not directly measure metropolitan segregation. Instead, the outcome variable is municipal White population share. The results provide evidence that litigation is associated with changes in municipal racial composition, but they provide only indirect evidence for the broader metropolitan segregation claim.
-
-### What Cannot Be Checked
-
-### Independence
-
-Municipalities may not be independent of each other either within the same metropolitan region or even outside of it. Numerous networks exist which allow for municipalities to share information. Information-sharing may induce changes through a network that might reduce instances of FHA litigation. Similarly, regional spillovers are possible wherein events in one municipality perpetuate changes in another, e.g. racial migration.
-
-### Exogeneity
-
-The design assumes that FHA lawsuits are not driven by unobserved and measured local changes that also affect racial composition. For example, changes in local attitudes toward municipal racial integration may increase both the likelihood of litigation and the willingness of residents to live in more diverse communities. However, such factors are difficult to observe directly and cannot be fully tested using the available data.
+This claim remains only partially supported by the analysis. The paper's theoretical framework argues that restrictive land-use regulation contributes to metropolitan segregation, but the analysis does not directly measure metropolitan segregation. Instead, the outcome variable model is municipal White population share. The results provide evidence that litigation is associated with changes in municipal racial composition, but they provide only indirect evidence for the broader metropolitan segregation claim.
 
 ## 5. Next Steps
 
