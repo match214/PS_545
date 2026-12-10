@@ -15,6 +15,7 @@ library(tidyverse)
 library(fixest) # testing model 1 with fixed effects
 library(modelsummary)
 library(here)
+library(ggfortify)
 
 # 2 Load in the data. -----------------------------------------------------
 table2_datayears <- read_csv(here("data", "clean", "table2_datayears.csv"))
@@ -147,8 +148,70 @@ ggsave(
   height = 5,
   dpi = 300
 )
-treatment_scatterplot.png
-diagnostic_plots.png
-residuals_treatment.png
-cooks_distance.png
+
+# Generate Diagnostic Plots -----------------------------------------------
+# extaract metrics from fixest model
+fitted_vals <- fitted(model_1_fe)
+residuals_raw <- residuals(model_1_fe)
+
+# calculate standardized residuals
+std_residuals <- residuals_raw/sd(residuals_raw)
+sqrt_abs_std_resids <- sqrt(abs(std_residuals))
+
+# sub-sample 5,000 observations for fast rendering
+set.seed(123)
+sub_ids <- sample(length(fitted_vals), min(5000, length(fitted_vals)))
+
+# diagnostics with sampled model
+sample_data <- table2_datayears[sub_ids, ]
+
+# create sample model
+model_1_sam <- lm(pctnhwht_cityi ~ fairhousingimp_v1 + factor(incuplace98) + factor(year), data = sample_data
+)
+# save the diagnostics plots
+png(filename = here("output", "diagnostic_plots.png"), 
+                    width = 1200, 
+                    height = 1200, 
+                    res = 150
+)
+# set up a standard 2x2 layout panel for viewing diagnostics
+par(mfrow = c(2,2))
+
+# plot1: residuals vs. fitted values diagnostic plot
+plot(model_1_sam)
+par(mfrow = c(1, 1))
+max(cooks.distance(model_1_sam))
+dev.off()
+# reset layout
+
+par(mfrow = c(1,1))
+
+# test for heterosketasticity
+# Get squared residuals and fitted values
+table2_datayears$resid_sq <- residuals(model_1_fe, na.rm = FALSE)^2
+table2_datayears$y_hat <- fitted(model_1_fe, na.rm = FALSE)
+# run hetero regression model
+hetero_test_model <- feols(resid_sq ~ y_hat, cluster = ~incuplace98, data = table2_datayears)
+hetero_test <- summary(hetero_test_model)
+# save summary of hetero test
+hetero_co_df <- as.data.frame(hetero_test_model$coeftable)
+hetero_co_df$term <- rownames(hetero_co_df)
+hetero_co_df <- hetero_co_df[, c("term", "Estimate", "Std. Error", "t value", "Pr(>|t|)")]
+write_csv(hetero_co_df, here("output", "hetero_test.csv"))
+
+# test for influence
+# get standard residuals
+residuals_aligned <- residuals(model_1_fe, na.rm = FALSE)
+table2_datayears$std_residuals <- residuals_aligned / sd(residuals_aligned, na.rm = TRUE)
+# clean datase omitting extreme values (beyond 3 stds)
+clean_data <- subset(table2_datayears, abs(std_residuals) <=3.5)
+# refit model
+model_1_fe_refit <- feols(pctnhwht_cityi ~ fairhousingimp_v1 | incuplace98 + year, data = clean_data)
+modelsummary(list(model_1_fe, model_1_fe_refit))
+influence_comparison <- list(
+"Full Model" = model_1_fe,
+"Refit (No Outliers" = model_1_fe_refit
+)
+saveRDS(influence_comparison, file = here("output", "influence_comparison.rds"))
+
 model_comparison.csv

@@ -25,6 +25,17 @@ missingness <- read_csv(
   here("output", "missingness.csv")
 )
 
+recovery_summary <- read.csv(
+  here("output", "recovery_summary.csv")
+)
+
+hetero_test <- read.csv(
+  here("output", "hetero_test.csv")
+)
+
+influence_comparison <- readRDS(
+  here("output", "influence_comparison.RDS")
+)
 #05_diagnosis
 ```
 
@@ -45,12 +56,13 @@ The paper's analyses derive from a large sample of Fair Housing Act litigation a
 
 ## 2. Sample Description
 
-The replication sample contains 218,030 municipality-year observations from 4,568 municipalities. The sample excludes observations prior to 1969 and municipalities whose first Fair Housing Act litigation occurred after 2010, for a filtered list of 182,809. All specifications use the same cases (or explain the difference). However, 230 observations do not have a city identifier, coded as NA for a missing value. These missing values are excluded from my fixed effect estimations, reducing my replication sample to 182,579 observations drawn from 4,566 municipalities. Problemattically, missing-value counts overlap. A municipality-year observation missing both home value and vacancy is counted in both rows.
+The replication sample contains 218,030 municipality-year observations from 4,568 municipalities. The sample excludes observations prior to 1969 and municipalities whose first Fair Housing Act litigation occurred after 2010, for a filtered list of 182,809. All specifications use the same cases (or explain the difference). However, 230 observations do not have a city identifier, coded as NA for a missing value. Removing this NA value from the number of cities reduces my city count to 4567.  my replication sample to 182,579 observations drawn from 4,566 municipalities. Problematically, missing-value counts overlap. A municipality-year observation missing both home value and vacancy is counted in both rows.
 
 ```{r}
 # display sample observations, filtered observations, and unique cities
 knitr::kable(
   sample_summary,
+  caption = "Table 1: Summary of the Sample Data"
 )
 ```
 
@@ -58,6 +70,7 @@ knitr::kable(
 # display missing values
 knitr::kable(
   missingness,
+  caption = "Table 2: Summary of Missing Values"
 )
 ```
 
@@ -67,10 +80,21 @@ The published specification reports 176,250 observations from 4,559 municipaliti
 # display replication  observations, filtered observations, and unique cities
 knitr::kable(
   replication_summary,
+  caption = "Table 3: Summary of Replication Data"
 )
 ```
 
 Constructing a complete-case sample for the second model reduced the number of observations from 182,809 to 176,249, resulting in the loss of 6,560 municipality-year observations. Missingness is concentrated primarily in average home value and housing vacancy rate, with smaller numbers of missing observations for municipality identifiers, renter share, wealthy share, and population. Because missing values overlap across variables, their individual counts cannot be summed to determine the total number of observations excluded. All models compared in this analysis are estimated on the complete-case sample to ensure that coefficient differences are attributable to specification changes rather than differences in sample composition.
+
+```{r}
+# display summary of recivery unique identifier for cities
+knitr::kable(
+  recovery_summary,
+  caption = "Table 4: Recovery of Missing Municipality Identifiers"
+)
+```
+
+Of the 230 municipality-year observations excluded because of missing city identifiers, 187 (81.3%) could potentially be matched to existing municipality identifiers using an alternative geographic identifier rather tha incuplace98. This suggests that some observations were excluded because of incomplete identifier coding rather than an absence of geographic information. However, these matches have not been validated for panel consistency, so the original replication sample was retained.
 
 ### Shape of the data
 
@@ -98,7 +122,7 @@ knitr::include_graphics(
 
 #### Treatment and Outcome Scatterplot
 
-To caveat observations on shape the difference in scale between the number of observations for No Litigation and Litigation is profound. That said, municipality-year observaions with no FHA litigation appear to concentrate more towards white population shares of greater than 50%. While FHA litigation appears more evenly distributed among white shares, but their smaller relative amount makes comparions difficult. The figure represents an unadjusted comparison and does not account for the municipality and year fixed effects used in the regression.
+To caveat observations on shape the difference in scale between the number of observations for No Litigation and Litigation is profound. That said, municipality-year observations with no FHA litigation appear to concentrate more towards white population shares of greater than 50%. While FHA litigation appears more evenly distributed among white shares, but their smaller relative amount makes comparions difficult. The figure represents an unadjusted comparison and does not account for the municipality and year fixed effects used in the regression.
 
 ```{r}
 # display Treatment and Outcome Scatterplot
@@ -111,20 +135,58 @@ knitr::include_graphics(
 
 ### Standard Diagnostics
 
-```{r}
-#par(mfrow=c(2,2))
-#plot(model)
+The standard diagnostics produce four plots which can diagnose problems within the data. Each diagnostic plot points to a specific problem and each has a specific fix. Due to the large data set, running the diagnostics proved challenging. As a workaround, I sampled 5,000 observations to use as the basis for the linear model to diagnose.
+
+#### Residuals vs Fitted
+
+This plot looks for a curve in the data. Ideally, the data points should have equal residuals, with the red line showing residual error. A curve of the data away from the line indicate unequal variance among observations which means the data are nonlinear. A separate smoothed trend line in gray attempting to show the actual path the residuals take.The kink in the graph indicates that the relationship between the variables is non-linear, which causes the linear model to over and underpredict at different values. The gap between the two lines represents the bias in the model's predictions.
+
+#### Normal Q-Q
+
+This plot looks for tails which bend off the line of data which reveal non-Normal errors. Ideally, the data would arrange into a mostly straight line to indicate a normal distribution. In this case, both ends of the line have strong bends to them, displaying an "S" shape. These bends mean that the errors are not normally distributed, but are right skewed due to extreme positive outliers.
+
+#### Scale-Location
+
+This plot looks for a funnel or a rising line. Ideally, the data should be distributed with a constant vertical spread. For this sample, the data display almost two funnels that converge tightly on the fitted value 1. This structure confirms severe heteroskedasticity.
+
+#### Cook's Distance
+
+This plot looks for any influential data points arising from extreme residual disparity and leverage. Ideally, the data should not cross the dotted line, which is the threshold set for an influential observation. For this data set, the points align vertically but none cross the dotted line. This indicates that no single observation exerts a disproportionate influene on the model's results. 
+
+```{r diagnostic-plots, echo=FALSE, fig.cap="**Figure 4:** Diagnostics Plots for Model 1 with Sample of 5,000 Observations"}
+# display 4 diagnostics plots
+knitr::include_graphics(
+  here("output", "diagnostic_plots.png")
+)
 ```
 
 ### Additional Diagnostics
 
 #### Diagnostic 1: Heteroskedasticity
 
-This diagnostic is appropriate to run because municipalities differ enormously in population and housing-market conditions.
+This diagnostic is appropriate to because my diagnostic plots consitently present a shape that indicates heteroskedasticity.
+The test for heteroskedasticity reveals an inconstant variance in the residuals. Ideally, variance among the outcome variable would be constant relative to changes in the treatment variable. But, with an estimate of roughly -.024, the outcome decreases as treatment increases. The p-value is significant at the .001 level, meaning we reject the null hypothesis that the data are homoskedastistic. This statistical result confirms the visual heteroskedastic pattern detected in the diagnostics plots.
+
+```{r}
+# display summary of test for heteroskedasticity
+knitr::kable(
+  hetero_test,
+  caption = "Table 5: Heteroskedasticity Regression"
+)
+```
 
 #### Diagnostic 2: Influence
 
-This diagnostic is appropriate to run because a few large municipalities may disproportionately influence estimates.
+This diagnostic is appropriate to run because a few large municipalities may disproportionately influence estimates. To test for sensitivity in the data, I removed standardized residuals beyond 3.5 standard deviations. This removed 2295 outliers and reduced the sample size to 180284 observations. Comparing the models displays some robustness to outliers, as the coefficient for Fair Housing Act legislation remained the same.
+
+```{r}
+# display summary of test for heteroskedasticity
+modelsummary(
+  influence_comparison,
+  stars = TRUE,
+  title = "Table 6: Sensitivity Analysis and Robustness"
+)
+```
 
 ## 4. Specification
 
