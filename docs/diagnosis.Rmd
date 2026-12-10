@@ -54,6 +54,8 @@ specification_list <- readRDS(
 
 ## 1. Introduction
 
+You can access the repository here: https://github.com/match214/PS_545.git
+
 This document is the final part of a three-part series of projects involving the replication of a data set. In Part 2, I identified a potential specification concern involving home value and vacancy. While Trounstine treats these variables as confounders, they may also be understood as post-treatment variables that partially reflect housing market changes following litigation. This diagnosis evaluates this possibility. It also assesses the broader assumptions which underlay the paper's empirical design. Using the models furnished in Table 2, this diagnosis evaluates whether the paper's conclusions are sensitive to that alternative interpretation.
 
 The paper's analyses derive from a large sample of Fair Housing Act litigation at the city level.
