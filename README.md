@@ -21,3 +21,5 @@ Run script 03_dag to produce a DAG of the author's theoretical argument
 Run script 04_specification to run a new model that removes two variables: home value and percent renter
 
 Run script 05_diagnosis to whether the data support the DAG
+
+The diagnoses.html provides a full analysis of the replication with the specification.
